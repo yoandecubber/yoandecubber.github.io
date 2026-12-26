@@ -116,13 +116,21 @@ nav a{color:#fff;text-decoration:none;font-size:15px;font-weight:500;line-height
 .key svg{width:calc(var(--k)*.4);height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .key:hover{transform:translateZ(14px)}.key[aria-pressed=true]{transform:translateZ(calc(var(--k)*-.13))}
 .key:focus-visible{outline:none}.key:focus-visible b{box-shadow:inset 0 0 0 4px #3b7ea8}
-.info{min-height:190px}.info h4{font:700 clamp(32px,4.4vw,56px)/1 Gabarito,sans-serif;letter-spacing:-.03em;margin:14px 0 0}.info p{font-size:18px}
-kbd{font:600 14px Onest,sans-serif;border:1.5px solid var(--ink);border-radius:7px;padding:2px 9px}
-@media(max-width:760px){.kb{grid-template-columns:minmax(0,1fr);--k:clamp(54px,16.5vw,92px)}.info{min-height:170px}.hint{display:none}}
+/* demo hand: shows visitors that the keys can be pressed */
+.kb{position:relative}
+.hand{position:absolute;left:0;top:0;z-index:5;width:calc(var(--k)*.62);pointer-events:none;opacity:0;transform:translate(var(--x,0),var(--y,0));transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .3s}
+.hand svg{display:block;width:100%;overflow:visible;fill:#fff;stroke:#241f1a;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 5px 6px #241f1a59);transform-origin:33% 10%;rotate:-12deg;transition:scale .15s}
+.hand.on{opacity:1}.hand.tap svg{scale:.8}
+.hand::before{content:"";position:absolute;left:33%;top:8%;width:calc(var(--k)*.8);aspect-ratio:1;margin:calc(var(--k)*-.4);border-radius:50%;border:3px solid #241f1a;opacity:0}
+.hand.tap::before{animation:ring .5s ease-out}@keyframes ring{from{scale:.2;opacity:.8}to{scale:1;opacity:0}}
+.try{position:absolute;left:clamp(18px,2.6vw,32px);top:clamp(18px,2.6vw,32px);z-index:4;background:var(--ink);color:#fff;border-radius:99px;padding:11px 20px 12px;font-size:17px;font-weight:600;line-height:1;pointer-events:none;transition:opacity .3s}
+.try.off{opacity:0}@media(max-width:760px){.try{position:static;justify-self:center}.try.off{visibility:hidden}}
+.info{min-height:262px}.info h4{font:700 clamp(32px,4.4vw,56px)/1 Gabarito,sans-serif;letter-spacing:-.03em;margin:14px 0 0}.info p{font-size:18px}
+@media(max-width:760px){.kb{grid-template-columns:minmax(0,1fr);--k:clamp(54px,16.5vw,92px)}.info{min-height:236px}}
 </style>
-<div class="card kb" id="kb"><div class="scene"><div class="board" id="board"></div></div>
-<div class="info"><h3>Tools</h3><div aria-live="polite"><h4 id="kn">Canva</h4><p id="kt">Club posts, the event poster and menus, and the Looza presentation.</p></div>
-<p class="meta">Press a key to see where I use it.<span class="hint"> Or type <kbd id="kl">C</kbd> on your own keyboard.</span></p></div></div>
+<div class="card kb" id="kb"><span class="try" id="try">Try it, press a key</span><div class="hand" id="hand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/><path d="M10 9.5V12M14 10v2M18 11v1.5" fill="none"/></svg></div><div class="scene"><div class="board" id="board"></div></div>
+<div class="info"><h3>Tools</h3><div id="live"><h4 id="kn">Canva</h4><p id="kt">Club posts, the event poster and menus, and the Looza presentation.</p></div>
+<p class="meta">Press a key to see where I use it.</p></div></div>
 <div class="grid" style="margin-top:20px">
 <div class="card up"><h3>Marketing</h3><ul class="chips"><li>Digital marketing</li><li>Social media management</li><li>Content creation</li><li>Brand strategy</li><li>SEO</li><li>Web analytics</li><li>Event management</li><li>Sales</li><li>Customer advice</li><li>Visual merchandising</li></ul></div>
 <div class="card up"><h3>Languages</h3><ul class="lang"><li><b>French</b>Native, C2</li><li><b>Dutch</b>Native, C2</li><li><b>English</b>Fluent, C1</li><li><b>Japanese</b>Elementary</li></ul></div>
@@ -168,9 +176,19 @@ const K=[
 ['Facebook','F','#8fbbd8','Keeping the club’s page up to date.','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/>']],
 bd=document.getElementById('board'),kb=document.getElementById('kb'),el=i=>document.getElementById(i);
 bd.innerHTML=K.map((k,i)=>`<button class="key" type="button" aria-pressed="false" aria-label="${k[0]}" data-i="${i}" style="--c:${k[2]};--t:${k[5]||'#241f1a'}">${[0,1,2,3,4,5,6].map(z=>`<i style="transform:translateZ(calc(var(--k)*${z*.038}))"></i>`).join('')}<b style="transform:translateZ(calc(var(--k)*.262))"><svg viewBox="0 0 24 24" aria-hidden="true">${k[4]}</svg>${k[0]}</b></button>`).join('');
-const pick=i=>{bd.querySelectorAll('.key').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));el('kn').textContent=K[i][0]==='Analytics'?'Google Analytics':K[i][0];el('kt').textContent=K[i][3].replace(/^(Google Analytics|Microsoft Power BI): (.)/,(m,a,c)=>c.toUpperCase());el('kl').textContent=K[(i+1)%K.length][1]};
-bd.onclick=e=>{const b=e.target.closest('.key');if(b)pick(+b.dataset.i)};pick(0);
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const r=kb.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80)return;const i=K.findIndex(k=>k[1]===e.key.toUpperCase());if(i>=0)pick(i)});
+const hand=el('hand');let cur=0,done=false,busy=false,seen=false,over=false,wait=[];
+const later=(f,t)=>wait.push(setTimeout(f,t));
+const pause=()=>{wait.forEach(clearTimeout);wait=[];busy=false;hand.classList.remove('on','tap')};
+const stop=()=>{if(done)return;done=true;pause();el('try').classList.add('off');el('live').setAttribute('aria-live','polite')};
+const goTo=i=>{const k=bd.children[i].querySelector('b').getBoundingClientRect(),r=kb.getBoundingClientRect();hand.style.setProperty('--x',k.left+k.width*.56-r.left-hand.offsetWidth*.33+'px');hand.style.setProperty('--y',k.top+k.height*.6-r.top-hand.offsetWidth*.08+'px')};
+const step=()=>{const n=(cur+1)%K.length;goTo(n);hand.classList.add('on');later(()=>{hand.classList.add('tap');pick(n)},900);later(()=>hand.classList.remove('tap'),1300);later(step,4000)};
+const play=()=>{if(done||busy||!seen||over||matchMedia('(prefers-reduced-motion:reduce)').matches)return;busy=true;later(step,700)};
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;seen?play():pause()},{threshold:.6}).observe(bd.parentNode);
+bd.parentNode.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){over=true;pause()}});
+bd.parentNode.addEventListener('pointerleave',()=>{over=false;play()});
+const pick=i=>{cur=i;bd.querySelectorAll('.key').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));el('kn').textContent=K[i][0]==='Analytics'?'Google Analytics':K[i][0];el('kt').textContent=K[i][3].replace(/^(Google Analytics|Microsoft Power BI): (.)/,(m,a,c)=>c.toUpperCase())};
+bd.onclick=e=>{const b=e.target.closest('.key');if(b){stop();pick(+b.dataset.i)}};pick(0);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const r=kb.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80)return;const i=K.findIndex(k=>k[1]===e.key.toUpperCase());if(i>=0){stop();pick(i)}});
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){kb.addEventListener('pointermove',e=>{const r=kb.getBoundingClientRect();bd.style.setProperty('--rz',((e.clientX-r.left)/r.width-.5)*16+'deg');bd.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*12+'deg')});kb.addEventListener('pointerleave',()=>{bd.style.setProperty('--rz','0deg');bd.style.setProperty('--rx','0deg')})}
 const me=document.getElementById('me');
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)document.getElementById('top').addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;me.style.rotate=(x*7+1.5)+'deg';me.style.translate=x*18+'px '+y*14+'px'});
